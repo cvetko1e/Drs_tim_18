@@ -87,7 +87,8 @@ def seed_demo():
     if not password:
         raise click.ClickException("Postavi SEED_PASSWORD u engine/.env.")
     if db.session.scalar(db.select(User.id).where(User.email == USERS[0][0])):
-        click.echo("Demo podaci su upisani ranije, nema izmena.")
+        count = restore_images()
+        click.echo(f"Demo podaci su upisani ranije. Obnovljeno slika: {count}.")
         return
 
     users = {}
@@ -136,6 +137,27 @@ def seed_demo():
     )
     db.session.commit()
     click.echo(f"Upisano: {len(users)} korisnika i {len(locations)} lokacije.")
+
+
+def restore_images():
+    """Ponovo crta slike demo lokacija čiji fajl ne postoji. Ostalo ne menja.
+
+    Baza i fajlovi su odvojeni, pa slike mogu da nestanu dok upis u bazi ostane.
+    """
+    folder = Path(current_app.config["UPLOAD_DIR"])
+    count = 0
+    for item in LOCATIONS:
+        location = db.session.scalar(
+            db.select(Location)
+            .join(Location.author)
+            .where(User.email == item["author"], Location.name == item["name"])
+            .limit(1)
+        )
+        if location and not (folder / location.image).is_file():
+            location.image = draw_image(item["color"])
+            count += 1
+    db.session.commit()
+    return count
 
 
 def draw_image(color):

@@ -18,7 +18,7 @@ docker-compose.yml   PostgreSQL 16 i Redis 7 za lokalni razvoj
 ## Preduslovi
 
 - Git
-- Python 3.10 ili noviji
+- Python 3.10–3.14
 - Node.js 20.19+ ili 22.12+ (sa npm-om)
 - Docker Desktop (Windows/macOS) ili Docker Engine sa Compose pluginom (Linux)
 
@@ -64,8 +64,8 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-flask db upgrade
-flask seed-demo
+python -m flask db upgrade
+python -m flask seed-demo
 python run.py
 ```
 
@@ -80,14 +80,19 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
-flask db upgrade
-flask seed-demo
+python -m flask db upgrade
+python -m flask seed-demo
 python run.py
 ```
 
-`flask db upgrade` pravi tabele i šifarnik riba. `flask seed-demo` upisuje demo
-naloge i lokacije (vidi [Demo podaci](#demo-podaci)). Oba se pokreću jednom;
-`flask db upgrade` ponovi kad god `git pull` donese novu migraciju.
+`db upgrade` pravi tabele i šifarnik riba. `seed-demo` upisuje demo naloge i
+lokacije (vidi [Demo podaci](#demo-podaci)). Oba se pokreću jednom. Posle
+`git pull` ponovi `db upgrade` ako je stigla nova migracija, a
+`python -m pip install -r requirements.txt` ako su promenjene verzije paketa.
+
+Koristi `python -m flask` umesto `flask`. Na računaru sa Avast-om se `flask.exe`
+izvršio dvaput i demo lokacije su ostale bez slika. Ako se to desi, ponovo pokreni
+`python -m flask seed-demo`: vraća samo slike koje nedostaju.
 
 Engine sluša na **http://localhost:5000**. Ostavi ovaj terminal otvoren.
 
@@ -243,8 +248,8 @@ autora, lokacije, šifarnik riba, ocene, omiljene i komentare. Svaki član svoje
 `engine/app/models/__init__.py`. Zatim, iz `engine/` sa aktivnim `.venv`:
 
 ```
-flask db migrate -m "ulovi i pracenja"
-flask db upgrade
+python -m flask db migrate -m "ulovi i pracenja"
+python -m flask db upgrade
 ```
 
 Pre commita pregledaj generisanu reviziju u `migrations/versions/`. Aleksa
