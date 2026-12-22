@@ -6,7 +6,7 @@ const SERVICE_NAMES = {
   redis: 'Redis',
 }
 
-export default function HomePage() {
+export default function StatusPage() {
   const [result, setResult] = useState(null) // null = učitavanje
 
   const check = useCallback(async () => {
@@ -25,12 +25,11 @@ export default function HomePage() {
   }, [])
 
   return (
-    <main className="page">
-      <h1>Platforma za razmenu ribolovnih lokacija i ulova</h1>
-      <p className="subtitle">Distribuirani računarski sistemi · Tim 18</p>
+    <div>
+      <h1>Stanje sistema</h1>
 
       <section className="card">
-        <h2>Stanje sistema</h2>
+        <h2>Engine i zavisnosti</h2>
         <p className="muted">
           Engine: <code>{ENGINE_URL || 'nije podešen'}</code>
         </p>
@@ -39,7 +38,7 @@ export default function HomePage() {
           Proveri ponovo
         </button>
       </section>
-    </main>
+    </div>
   )
 }
 

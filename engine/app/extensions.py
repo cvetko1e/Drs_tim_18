@@ -2,6 +2,7 @@
 
 import redis
 from flask import current_app
+from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
@@ -9,6 +10,7 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 migrate = Migrate()
 socketio = SocketIO()
+jwt = JWTManager()
 
 
 def init_redis(app):
