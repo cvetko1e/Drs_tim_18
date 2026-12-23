@@ -21,3 +21,6 @@ dist/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Slike koje korisnici otpreme
+engine/uploads/

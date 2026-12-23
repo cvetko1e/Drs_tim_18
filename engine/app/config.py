@@ -2,6 +2,8 @@
 (lokalno iz engine/.env, kasnije iz Docker Compose-a)."""
 
 import os
+from datetime import timedelta
+from pathlib import Path
 
 
 def _required(name):
@@ -14,6 +16,9 @@ def _required(name):
     return value
 
 
+ENGINE_DIR = Path(__file__).resolve().parent.parent
+
+
 class Config:
     """Čita se jednom, pri pozivu create_app()."""
 
@@ -22,6 +27,27 @@ class Config:
         timeout = int(os.environ.get("SERVICE_TIMEOUT_SECONDS", "2"))
 
         self.SECRET_KEY = _required("SECRET_KEY")
+
+        # Kratko trajanje ograničava štetu ako token procuri; 60 minuta je dovoljno
+        # za jedan rad sa aplikacijom bez ponovne prijave.
+        self.JWT_ACCESS_TOKEN_EXPIRES = timedelta(
+            minutes=int(os.environ.get("JWT_EXPIRES_MINUTES", "60"))
+        )
+
+        # Relativna putanja se računa od engine/.
+        self.UPLOAD_DIR = ENGINE_DIR / os.environ.get("UPLOAD_DIR", "uploads")
+        # Slika do 5 MB, uz malo prostora za ostala polja forme.
+        self.MAX_CONTENT_LENGTH = 5 * 1024 * 1024 + 64 * 1024
+
+        # Prazan SMTP_HOST isključuje slanje imejla.
+        self.SMTP = {
+            "host": os.environ.get("SMTP_HOST", ""),
+            "port": int(os.environ.get("SMTP_PORT") or "587"),
+            "security": os.environ.get("SMTP_SECURITY", "starttls"),
+            "user": os.environ.get("SMTP_USER", ""),
+            "password": os.environ.get("SMTP_PASSWORD", ""),
+            "sender": os.environ.get("SMTP_FROM") or os.environ.get("SMTP_USER", ""),
+        }
 
         self.SQLALCHEMY_DATABASE_URI = _required("DATABASE_URL")
         self.SQLALCHEMY_ENGINE_OPTIONS = {
